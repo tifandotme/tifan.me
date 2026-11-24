@@ -37,6 +37,11 @@ If you need to learn more about particular Effect APIs and concepts that the gui
 
 ## Agent skills
 
+### ui-sdk
+
+- Before using ui-sdk, follow the `ui-sdk` skill if installed and read `node_modules/@ui-sdk/react/docs/llms.txt`.
+- When building a new ui-sdk component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading and read `node_modules/@ui-sdk/react/docs/rendering.md`.
+
 ### Issue tracker
 
 Issues live in Linear. Use Linear MCP in the Citra workspace and Citra (TIF) team; default new issues to Backlog. See `docs/agents/issue-tracker.md`.
