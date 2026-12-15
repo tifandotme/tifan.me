@@ -6,12 +6,16 @@ import { EmbeddedTweet, TweetContainer, type TwitterComponents } from "react-twe
 import { getTweet } from "react-tweet/api"
 
 import { CloudinaryImage, type CloudinaryImageProps } from "../../_components/cloudinary-image"
+import { BoxOutage } from "./box-outage"
 import { CopyButton } from "./copy"
+import { OutageTimeline } from "./outage-timeline"
 import { Sandpack } from "./sandpack"
 
 import styles from "./tweet.module.css"
 
 export const components: MDXComponents = {
+  BoxOutage,
+  OutageTimeline,
   Image: ({
     full = false,
     caption,
