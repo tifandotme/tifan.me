@@ -1,5 +1,6 @@
 import { evaluate } from "@mdx-js/mdx"
-import fs from "node:fs"
+import { Effect, Schema } from "effect"
+import fs from "node:fs/promises"
 import path from "node:path"
 import React from "react"
 import * as devJsx from "react/jsx-dev-runtime"
@@ -25,6 +26,43 @@ const runtime = development
       development: false as const,
     }
 
+class ContentDirectoryError extends Schema.TaggedError<ContentDirectoryError>()(
+  "ContentDirectoryError",
+  {
+    dir: Schema.String,
+    reason: Schema.String,
+  },
+) {}
+
+class ContentFileError extends Schema.TaggedError<ContentFileError>()(
+  "ContentFileError",
+  {
+    file: Schema.String,
+    reason: Schema.String,
+  },
+) {}
+
+class FrontmatterError extends Schema.TaggedError<FrontmatterError>()(
+  "FrontmatterError",
+  {
+    file: Schema.String,
+    reason: Schema.String,
+  },
+) {}
+
+const FrontmatterSchema = Schema.Struct({
+  title: Schema.NonEmptyString,
+  description: Schema.NonEmptyString,
+  publishedAt: Schema.String.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/)),
+  lang: Schema.Literals(["en", "id"]),
+})
+
+type Frontmatter = Schema.Schema.Type<typeof FrontmatterSchema>
+
+function getErrorReason(error: unknown) {
+  return error instanceof Error ? error.message : String(error)
+}
+
 /**
  * Extract headings from a raw MDX source.
  */
@@ -48,132 +86,136 @@ function extractHeadings(source: string) {
 }
 
 /**
- * Return paths to all MDX files in a directory and its subdirectories.
+ * Return paths to all MDX files in the content directory and its subdirectories.
  */
-function findMDXFiles(dir: string): string[] {
-  const contentPath = path.join(process.cwd(), dir)
+const findMDXFiles = Effect.fn("findMDXFiles")(function* () {
+  const contentPath = path.join(process.cwd(), "content")
+  const exists = yield* Effect.promise(() =>
+    fs.access(contentPath).then(
+      () => true,
+      () => false,
+    ),
+  )
 
-  try {
-    if (!fs.existsSync(contentPath)) {
-      return []
-    }
-
-    return fs
-      .readdirSync(contentPath, {
-        recursive: true,
-        encoding: "utf-8",
-      })
-      .filter(
-        (file) =>
-          path.extname(file) === ".mdx" &&
-          !file.split("/").pop()!.startsWith("_"),
-      )
-      .map((file) => path.join(dir, file))
-  } catch (error) {
-    console.error(`Error reading directory ${dir}:`, error)
+  if (!exists) {
     return []
   }
-}
+
+  const files = yield* Effect.tryPromise({
+    try: () =>
+      fs.readdir(contentPath, {
+        recursive: true,
+        encoding: "utf-8",
+      }),
+    catch: (error) =>
+      new ContentDirectoryError({
+        dir: "content",
+        reason: getErrorReason(error),
+      }),
+  })
+
+  return files.filter(
+    (file) =>
+      path.extname(file) === ".mdx" && !path.basename(file).startsWith("_"),
+  )
+})
+
+const decodeFrontmatter = Schema.decodeUnknownEffect(FrontmatterSchema)
+
+const validateFrontmatter = Effect.fn("validateFrontmatter")(function* (
+  frontmatter: Frontmatter,
+  file: string,
+) {
+  if (Number.isNaN(new Date(frontmatter.publishedAt).getTime())) {
+    return yield* new FrontmatterError({
+      file,
+      reason: "Invalid date value for publishedAt",
+    })
+  }
+
+  return frontmatter
+})
 
 /**
  * Parse an MDX file and return its frontmatter, content, and headings.
  */
-async function parseMDXFile(file: string) {
-  const source = fs.readFileSync(path.join(process.cwd(), file), "utf-8")
+const parseMDXFile = Effect.fn("parseMDXFile")(function* (file: string) {
+  const contentFile = path.join("content", file)
+
+  const source = yield* Effect.tryPromise({
+    try: () => fs.readFile(path.join(process.cwd(), "content", file), "utf-8"),
+    catch: (error) =>
+      new ContentFileError({
+        file: contentFile,
+        reason: getErrorReason(error),
+      }),
+  })
 
   const headings = extractHeadings(source)
 
   const vfile = new VFile(source)
   matter(vfile, { strip: true })
-  const frontmatter = (vfile.data["matter"] ?? {}) as Frontmatter
 
-  const { default: MDXContent } = await evaluate(vfile, {
-    ...mdxOptions,
-    ...runtime,
+  const frontmatter = yield* decodeFrontmatter(vfile.data["matter"] ?? {}).pipe(
+    Effect.mapError(
+      (error) =>
+        new FrontmatterError({
+          file: contentFile,
+          reason: getErrorReason(error),
+        }),
+    ),
+    Effect.flatMap((decoded) => validateFrontmatter(decoded, contentFile)),
+  )
+
+  const { default: MDXContent } = yield* Effect.tryPromise({
+    try: () =>
+      evaluate(vfile, {
+        ...mdxOptions,
+        ...runtime,
+      }),
+    catch: (error) =>
+      new ContentFileError({
+        file: contentFile,
+        reason: getErrorReason(error),
+      }),
   })
 
   const content = React.createElement(MDXContent, { components })
 
   return { frontmatter, content, headings }
-}
+})
+
+const getAllPostsEffect = Effect.gen(function* () {
+  const files = yield* findMDXFiles()
+
+  const posts = yield* Effect.all(
+    files.map((file) =>
+      parseMDXFile(file).pipe(
+        Effect.map(({ frontmatter, content, headings }) => {
+          const slug = slugify(path.basename(file, ".mdx"))
+
+          return {
+            ...frontmatter,
+            content,
+            headings,
+            slug,
+            url: "/blog/" + slug,
+          }
+        }),
+      ),
+    ),
+  )
+
+  return posts.toSorted((a, b) =>
+    Intl.Collator().compare(b.publishedAt, a.publishedAt),
+  )
+})
 
 export async function getAllPosts() {
-  const files = findMDXFiles("content")
-
-  return Promise.all(
-    files.map(async (file) => {
-      const { frontmatter, content, headings } = await parseMDXFile(file)
-      const slug = slugify(
-        file
-          .split("/")
-          .pop()!
-          .replace(/\.mdx$/, ""),
-      )
-
-      await validate(frontmatter, file)
-
-      return {
-        ...frontmatter,
-        content,
-        headings,
-        slug,
-        url: "/blog/" + slug,
-      }
-    }),
-  ).then((posts) =>
-    posts.sort((a, b) => Intl.Collator().compare(b.publishedAt, a.publishedAt)),
-  )
+  return Effect.runPromise(getAllPostsEffect)
 }
 
 export async function getPostBySlug(slug: string) {
-  return getAllPosts().then((posts) => posts.find((post) => post.slug === slug))
-}
-
-/* ========================== SCHEMA AND VALIDAION ========================== */
-
-type Frontmatter = {
-  title: string
-  description: string
-  /**
-   * Format: `YYYY-MM-DD`
-   */
-  publishedAt: `${number}-${number}-${number}`
-  lang: "en" | "id"
-}
-
-/**
- * Validate frontmatter properties of a blog post. Throws an error if a required
- * property is missing or invalid.
- * @param frontmatter - frontmatter object compiled from MDX file.
- * @param file - path to the MDX file. Used for error message.
- */
-async function validate(frontmatter: Frontmatter, file: string) {
-  const requiredProperties: (keyof Frontmatter)[] = [
-    "title",
-    "description",
-    "publishedAt",
-    "lang",
-  ]
-
-  for (const prop of requiredProperties) {
-    if (!frontmatter[prop]) {
-      throw new Error(`Missing frontmatter property: ${prop} in ${file}`)
-    }
-  }
-
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(frontmatter.publishedAt)) {
-    throw new Error(
-      `Invalid date format for publishedAt in ${file}. Expected YYYY-MM-DD`,
-    )
-  }
-
-  if (isNaN(new Date(frontmatter.publishedAt).getTime())) {
-    throw new Error(`Invalid date value for publishedAt in ${file}`)
-  }
-
-  if (!["en", "id"].includes(frontmatter.lang)) {
-    throw new Error(
-      `Invalid language '${frontmatter.lang}' in ${file}. Expected 'en' or 'id'`,
-    )
-  }
+  const posts = await getAllPosts()
+  return posts.find((post) => post.slug === slug)
 }
