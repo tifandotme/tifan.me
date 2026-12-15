@@ -27,7 +27,7 @@ jobs:
         run: vp install --frozen-lockfile
 
       - name: Check formatting, lint, and types
-        run: vp check
+        run: vp run check
 
       - name: Test
         run: vp test run

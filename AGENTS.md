@@ -12,14 +12,14 @@
 ## Tooling and validation
 
 ```sh
-vp check
+vp run check
 vp test run
 vp run build
 ```
 
 - Use the Vite+ and Bun versions declared in `package.json`.
 - Bun manages dependencies only; Node.js runs tools and the application.
-- Keep lint, format, and test settings in `vite.config.ts`. `vp check` runs type-aware linting and type checking instead of a standalone `tsc` command.
+- Keep lint, format, and test settings in `vite.config.ts`. `vp run check` runs `effect-tsgo vp check`: formatting, type-aware linting, type checking and Effect language service diagnostics (configured in the `tsconfig.json` plugin entry), instead of a standalone `tsc` command. Plain `vp check` skips the Effect diagnostics.
 - Use `vp run dev`, `vp run build`, and `vp run start` for Next.js. Built-in `vp dev` and `vp build` run Vite instead.
 - Keep agent workflows in `AGENTS.md`; keep `README.md` focused on human-facing development bootstrap instructions.
 

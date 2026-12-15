@@ -10,7 +10,13 @@
     "verbatimModuleSyntax": true,
     // exactOptionalPropertyTypes from strictest breaks `href="/"` on next/link
     "exactOptionalPropertyTypes": false,
-    "target": "ES2017"
+    "target": "ES2017",
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "allowedUnstableApis": ["effect/http"]
+      }
+    ]
   },
   "include": [
     ".next/types/**/*.ts",
