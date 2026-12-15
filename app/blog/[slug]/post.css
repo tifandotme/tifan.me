@@ -34,25 +34,6 @@ https://gist.github.com/tifandotme/d90989a4e50be70d121af627e02584f9
     --prose-pre-bg: oklch(96.73% 0.0013 286.37);
     --prose-pre-line-highlight: oklch(92.09% 0.0027 286.35);
 
-    @media (prefers-color-scheme: dark) {
-      --prose-body: var(--color-foreground);
-      --prose-headings: oklch(90.01% 0 0);
-      --prose-links: var(--color-foreground);
-      --prose-bold: oklch(93.89% 0 0);
-      --prose-counters: var(--color-slate-400);
-      --prose-bullets: var(--color-slate-400);
-      --prose-hr: var(--color-border);
-      --prose-quotes: var(--color-foreground);
-      --prose-quote-borders: var(--color-slate-700);
-      --prose-captions: var(--color-muted);
-      --prose-th-borders: var(--color-slate-700);
-      --prose-td-borders: var(--color-slate-700);
-      --prose-code: var(--color-slate-400);
-
-      --prose-pre-bg: oklch(21.38% 0.002 286.23);
-      --prose-pre-line-highlight: oklch(26.71% 0.0028 286.21);
-    }
-
     max-width: 65ch;
     color: var(--prose-body);
     font-size: 1rem;
@@ -526,6 +507,27 @@ https://gist.github.com/tifandotme/d90989a4e50be70d121af627e02584f9
       padding-inline: var(--post-padding);
       width: calc(100% + calc(2 * var(--post-padding)));
       display: inline-block;
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .prose {
+      --prose-body: var(--color-foreground);
+      --prose-headings: oklch(90.01% 0 0);
+      --prose-links: var(--color-foreground);
+      --prose-bold: oklch(93.89% 0 0);
+      --prose-counters: var(--color-slate-400);
+      --prose-bullets: var(--color-slate-400);
+      --prose-hr: var(--color-border);
+      --prose-quotes: var(--color-foreground);
+      --prose-quote-borders: var(--color-slate-700);
+      --prose-captions: var(--color-muted);
+      --prose-th-borders: var(--color-slate-700);
+      --prose-td-borders: var(--color-slate-700);
+      --prose-code: var(--color-slate-400);
+
+      --prose-pre-bg: oklch(21.38% 0.002 286.23);
+      --prose-pre-line-highlight: oklch(26.71% 0.0028 286.21);
     }
   }
 }
