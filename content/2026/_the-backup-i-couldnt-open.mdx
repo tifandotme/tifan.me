@@ -1,0 +1,84 @@
+---
+title: "The backup I couldn't open"
+description: "Until 13 December my personal VPS had no real backup. The first one I made was unreadable, a day before Biznet Gio's ransomware outage took the server."
+publishedAt: "2026-12-15"
+lang: "en"
+---
+
+Until 13 December, my personal server had one real backup. A nightly job copied Actual Budget's database to Google Cloud Storage. Everything else lived on the server alone: Windmill's database, my Atuin history server, the TLS certificates, a WhatsApp pairing, and about 250 commits I hadn't pushed.
+
+That Sunday afternoon I ran the first full backup. [restic](https://restic.net) pushed about 1 GiB to a new GCS bucket, and I felt covered.
+
+I had made one mistake. I generated the repository password on the server and kept it in an encrypted file on a branch I never pushed. Restic encrypts everything, so without that password those 1 GiB are noise.
+
+The next morning the server stopped answering.
+
+## What happened to `box`
+
+`box` is my personal VPS. It ran Actual Budget, Windmill, an Atuin history server and a few smaller services, and it held the checkouts of the repositories I work in. It lived on Biznet Gio's NEO Lite plan, which renews on 18 December. Renewing would have cost about Rp2.78 million a year with tax, so I was already shopping for a replacement.
+
+On Monday, 14 December, Biznet's X account posted at 10:36 WIB that it was having a "major outage", and a [follow-up](https://x.com/BiznetGioCloud/status/2132329003398947159) said its status page was up. `box` had gone quiet around 10:20.
+
+<Tweet id="2132318811512840249" />
+
+Biznet's [official update](https://www.biznetgio.com/), dated 12:15 WIB on 15 December (at the time of writing it sits on the biznetgio.com homepage), fills in the rest. The translations below are mine. Its engineers saw suspicious activity on an infrastructure node at 06:45 on the 14th, and the early investigation "indicates" ransomware. By 10:00 the attack had reached two NEO Lite clusters. The update lists NEO Lite as down, along with NEO Backup and GIO Backup, and says the attack also hit Biznet's internal server management and backup infrastructure, so a backup at the same provider would not have saved me either. About customer data it says there is "a possibility of customer data loss" on the affected services, and that the scope of the loss and the chance of recovery cannot be confirmed yet. It asks customers whose services still work to back up their data now.
+
+I don't know what state my disk is in. I'm planning as if it is gone.
+
+I had already picked a Hidekihoster plan as the replacement on 11 December, but on the morning of the 14th they said the Singapore VPS I ordered was unavailable and refunded the order. After Biznet went down I ordered a Contabo Cloud VPS in Singapore. It needed identity verification, and I had login details about four and a half hours after I ordered. I paid month to month (€12.25) so the 14-day withdrawal right covered me while I measured CPU steal, which averaged 0.0% over 1,140 minutes of sampling.
+
+Here are Biznet's events and mine on one clock. Press play, or drag the slider.
+
+<OutageTimeline />
+
+## What came back and what didn't
+
+I manage my shell, tools and SSH config with [chezmoi](https://www.chezmoi.io), and my secrets sit in the same repository, encrypted with age. I ran the bootstrap on the new host that afternoon. It broke in several places, and these are the ones I remember best:
+
+- The hostname has to be `box` before `chezmoi apply`, or every script meant for `box` is skipped without a message.
+- Five scripts call `sudo -n`, which needs passwordless sudo that a new host doesn't have.
+- Homebrew and a compiler toolchain were never part of the setup.
+- A git rule rewrites https URLs to SSH, and a fresh host has no `known_hosts`, so cloning a Homebrew tap waited on a host-key prompt I couldn't see. Accepting new keys for github.com only fixed it.
+- `BUN_INSTALL` was unset when bun installed itself, so it put 889 MB under `~/.bun`.
+
+The image also shipped without Docker, Tailscale or swap. `box` had only ever been updated, never created, so every first-run assumption surfaced in one afternoon.
+
+The more useful result was the split between what came back and what didn't. All 15 git repositories came back from GitHub (447 MB). The encrypted secrets came back because the file is in the dotfiles repository and I know the passphrase. Actual Budget came back because it was the one job that uploaded to GCS every night. The newest copy is from 02:41 on the 14th, about eight hours before `box` went quiet, and it passed SQLite's `integrity_check`. My Mac kept its own copy of my shell history, minus what I ran on `box` after 11 December.
+
+Here is where each thing lived. Take `box` offline to see what was left.
+
+<BoxOutage />
+
+"Reproducible" turned out to mean "pushed". Anything I had committed and pushed to another machine came back. Anything I had done to the server, or kept only on it, did not. The restic password belongs on that second list.
+
+## The backup, again
+
+The new setup has three parts: restic, a bucket that Terraform creates, and a place for the Terraform state that depends on neither.
+
+The backup script covers `~/projects` without dependency folders, the certbot and Kamal config, online snapshots of the SQLite databases (Actual, Atuin, WhatsApp), and a `pg_dumpall` of Windmill's Postgres streamed straight into restic, so no dump file sits on disk. It keeps 7 daily, 4 weekly and 6 monthly snapshots and runs `restic check --read-data-subset=1%`. A successful run pushes a metric to Grafana Cloud, and an alert is meant to email me if none arrives for 26 hours, so a silent failure turns into a message.
+
+This time the restic password sits in an encrypted dotenvx `.env` file that I pushed before the first backup ran.
+
+Terraform creates the bucket in the Jakarta region. Its state now lives in a separate GCS project that holds nothing else, with versioning on and a 7-day soft delete, so the state does not sit inside the infrastructure it describes. I moved it because the old state bucket returned a 404, probably deleted along with an old project, and the state on my Mac pointed at an older project still.
+
+On 13 December I had tested a restore with fake data, including a SQLite database with uncommitted WAL changes. It passed. It also ran on the one machine that held the password, so it could not have caught the problem.
+
+## What I'd do differently
+
+Restore from nothing. A restore test counts only if the machine running it has access to nothing except what you stored off the host. For me that means a fresh directory, the repository, and a password I fetch from where I now keep it.
+
+Build a new host before you need one. A cheap VPS for an hour would have shown me every one of those bootstrap failures on a calm weekday.
+
+Move the parts you can't regenerate first. Passwords, keys and state go off the machine before the first backup, because they are what turns the other data back into something you can use.
+
+As I write this, the new backup timer isn't installed and I haven't restored from the new repository. Until I have, it is a plan. I'm letting Biznet lapse on 18 December. If the old disk comes back I will look at it, and I'm not counting on that.
+
+{/* TODO: opening says "Until 13 December"; add how long the server ran with no real backup if you want "for months". */}
+
+{/* TODO: last paragraph; check whether the backup timer, the Grafana alert and a restic restore drill are done, and whether Biznet returned the disk. */}
+
+{/* TODO: link an archived copy of Biznet's official update; it sits on the biznetgio.com homepage today. */}
+
+{/* TODO: the hook says "I" generated the restic password; the agent actually did. */}
+
+{/* TODO: confirm the dotenvx private key is stored off the server. */}
