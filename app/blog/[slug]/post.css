@@ -308,11 +308,7 @@ https://gist.github.com/tifandotme/d90989a4e50be70d121af627e02584f9
           font-size: var(--text-sm);
         }
         &:hover {
-          background-color: color-mix(
-            in oklab,
-            var(--color-muted-darker) 10%,
-            transparent
-          );
+          background-color: color-mix(in oklab, var(--color-muted-darker) 10%, transparent);
         }
       }
 

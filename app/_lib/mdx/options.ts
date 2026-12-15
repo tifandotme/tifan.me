@@ -4,9 +4,7 @@ import { transformerMetaHighlight } from "@shikijs/transformers"
 import rehypeAutolinkHeadings, {
   type Options as AutolinkHeadingsOptions,
 } from "rehype-autolink-headings"
-import rehypeExternalLinks, {
-  type Options as ExternalLinksOptions,
-} from "rehype-external-links"
+import rehypeExternalLinks, { type Options as ExternalLinksOptions } from "rehype-external-links"
 import rehypeSlug from "rehype-slug"
 import remarkGfm, { type Options as RemarkGfmOptions } from "remark-gfm"
 import type { ShikiTransformer } from "shiki"
@@ -38,10 +36,7 @@ function transformerLanguageLabel(): ShikiTransformer {
   }
 }
 
-type MDXOptions = Pick<
-  EvaluateOptions,
-  "remarkPlugins" | "rehypePlugins" | "recmaPlugins"
->
+type MDXOptions = Pick<EvaluateOptions, "remarkPlugins" | "rehypePlugins" | "recmaPlugins">
 
 export const mdxOptions: MDXOptions = {
   remarkPlugins: [[remarkGfm, {} satisfies RemarkGfmOptions]],

@@ -4,6 +4,7 @@ import { cn } from "cn"
 import type { Metadata } from "next"
 import Image from "next/image"
 import { useEffect, useState } from "react"
+
 import { Icon } from "../../_components/icon"
 import { formatDate, slugify } from "../../_lib/utils"
 import projects from "./data"
@@ -82,20 +83,13 @@ export function Projects() {
 
       <section className="container-lg mt-10 space-y-20">
         {data.map((project) => (
-          <article
-            className="flex gap-x-10 gap-y-5 max-lg:flex-col"
-            key={project.name}
-          >
+          <article className="flex gap-x-10 gap-y-5 max-lg:flex-col" key={project.name}>
             <div className={cn(project.image && "basis-8/12")}>
               <div className="mb-2 inline-flex gap-3">
                 <h2 className="font-extrabold" id={slugify(project.name)}>
                   {project.name}
                 </h2>
-                <time
-                  className="text-muted"
-                  dateTime={project.updatedAt}
-                  title="Last updated"
-                >
+                <time className="text-muted" dateTime={project.updatedAt} title="Last updated">
                   {formatDate(project.updatedAt, { includeDay: false })}
                 </time>
               </div>
@@ -145,10 +139,7 @@ export function Projects() {
                     aria-label="View demo"
                   >
                     Demo
-                    <Icon
-                      id="external"
-                      className="size-4 text-muted-darker/80"
-                    />
+                    <Icon id="external" className="size-4 text-muted-darker/80" />
                   </a>
                 )}
               </div>

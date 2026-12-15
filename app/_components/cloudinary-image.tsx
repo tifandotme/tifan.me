@@ -9,11 +9,7 @@ export type CloudinaryImageProps = Omit<
   width: number
 }
 
-export async function CloudinaryImage({
-  publicId,
-  width,
-  ...props
-}: CloudinaryImageProps) {
+export async function CloudinaryImage({ publicId, width, ...props }: CloudinaryImageProps) {
   try {
     const imageResponse = await fetch(
       `https://res.cloudinary.com/tifan/$w_${width}/t_1/fl_getinfo/${publicId}`,
@@ -24,11 +20,7 @@ export async function CloudinaryImage({
     }
 
     const imageInfo: unknown = await imageResponse.json()
-    if (
-      typeof imageInfo !== "object" ||
-      imageInfo === null ||
-      !("output" in imageInfo)
-    ) {
+    if (typeof imageInfo !== "object" || imageInfo === null || !("output" in imageInfo)) {
       throw new Error("Cloudinary returned invalid image metadata")
     }
     const { output } = imageInfo
@@ -49,9 +41,7 @@ export async function CloudinaryImage({
       { cache: "force-cache" },
     )
     if (!placeholderResponse.ok) {
-      throw new Error(
-        `Failed to fetch image placeholder: ${placeholderResponse.status}`,
-      )
+      throw new Error(`Failed to fetch image placeholder: ${placeholderResponse.status}`)
     }
     const contentType = placeholderResponse.headers.get("content-type")
     if (!contentType?.startsWith("image/")) {

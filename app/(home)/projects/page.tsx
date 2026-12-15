@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+
 import { slugify } from "../../_lib/utils"
 import projects from "./data"
 import { Projects } from "./projects"
@@ -13,9 +14,9 @@ export default function ProjectsPage() {
       <article className="container-md mb-10 space-y-5 [&_p]:text-[105%]">
         <h1 className="text-xl font-bold">Open Source</h1>
         <p>
-          Whether it&apos;s a personal passion project or a practical solution
-          to everyday problems, I see these open-source projects as creative
-          vessels for exploring and learning new topics.
+          Whether it&apos;s a personal passion project or a practical solution to everyday problems,
+          I see these open-source projects as creative vessels for exploring and learning new
+          topics.
         </p>
       </article>
 

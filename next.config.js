@@ -24,8 +24,7 @@ const config = {
     return [
       {
         source: "/analytics",
-        destination:
-          "https://analytics.tifan.me/share/dHm1BNZCKGcLOy6g/tifan.me",
+        destination: "https://analytics.tifan.me/share/dHm1BNZCKGcLOy6g/tifan.me",
         permanent: true,
       },
     ]

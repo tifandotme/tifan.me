@@ -1,6 +1,7 @@
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { expect, test } from "vite-plus/test"
+
 import { CopyButton } from "../app/_lib/mdx/copy"
 
 test("copy button accepts Tailwind overrides without losing variants", () => {

@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
+
 import { fonts } from "./_lib/fonts"
+
 import "./globals.css"
 import { PreloadResources } from "./preload"
 import { SandPackCSS } from "./sandpack-css"
@@ -24,14 +26,7 @@ export const metadata: Metadata = {
     creator: "@tifandotme",
     images: "/og",
   },
-  keywords: [
-    "tifan dwi avianto",
-    "tifan",
-    "tifandotme",
-    "portfolio",
-    "blog",
-    "personal site",
-  ],
+  keywords: ["tifan dwi avianto", "tifan", "tifandotme", "portfolio", "blog", "personal site"],
   creator: "Tifan Dwi Avianto",
   other: { "darkreader-lock": "_" },
 }

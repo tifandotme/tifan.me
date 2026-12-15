@@ -68,12 +68,7 @@ export const SandPackCSS = () => {
   `
 
   useServerInsertedHTML(() => {
-    return (
-      <style
-        dangerouslySetInnerHTML={{ __html: getSandpackCssText() + css }}
-        id="sandpack"
-      />
-    )
+    return <style dangerouslySetInnerHTML={{ __html: getSandpackCssText() + css }} id="sandpack" />
   })
   return null
 }

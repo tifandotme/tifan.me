@@ -1,8 +1,5 @@
 {
-  "extends": [
-    "@tsconfig/next/tsconfig.json",
-    "@tsconfig/strictest/tsconfig.json"
-  ],
+  "extends": ["@tsconfig/next/tsconfig.json", "@tsconfig/strictest/tsconfig.json"],
   "compilerOptions": {
     "module": "Preserve",
     "checkJs": true,
@@ -18,12 +15,6 @@
       }
     ]
   },
-  "include": [
-    ".next/types/**/*.ts",
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    "**/*.js"
-  ],
+  "include": [".next/types/**/*.ts", "next-env.d.ts", "**/*.ts", "**/*.tsx", "**/*.js"],
   "exclude": ["node_modules"]
 }

@@ -1,5 +1,6 @@
 import Link from "next/link"
 import React from "react"
+
 import { Icon } from "../_components/icon"
 
 // Don't forget to also update sitemap routes

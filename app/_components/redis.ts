@@ -1,31 +1,20 @@
 "use server"
 
 import { Config, Effect, Redacted, Schema } from "effect"
-import {
-  FetchHttpClient,
-  HttpBody,
-  HttpClient,
-  HttpClientResponse,
-} from "effect/http"
+import { FetchHttpClient, HttpBody, HttpClient, HttpClientResponse } from "effect/http"
 
 const decodeViews = HttpClientResponse.schemaBodyJson(
   Schema.Struct({
     result: Schema.NullOr(
       Schema.Union([
         Schema.Natural,
-        Schema.NumberFromString.check(
-          Schema.isInt(),
-          Schema.isGreaterThanOrEqualTo(0),
-        ),
+        Schema.NumberFromString.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
       ]),
     ),
   }),
 )
 
-export async function fetchViews(
-  slug: string,
-  increment = false,
-): Promise<number | null> {
+export async function fetchViews(slug: string, increment = false): Promise<number | null> {
   return Effect.gen(function* () {
     const url = yield* Config.URL("UPSTASH_REDIS_REST_URL")
     const token = yield* Config.schema(
@@ -38,9 +27,7 @@ export async function fetchViews(
         Authorization: `Bearer ${Redacted.value(token)}`,
       },
       body: HttpBody.text(
-        JSON.stringify(
-          increment ? ["HINCRBY", "views", slug, 1] : ["HGET", "views", slug],
-        ),
+        JSON.stringify(increment ? ["HINCRBY", "views", slug, 1] : ["HGET", "views", slug]),
       ),
     })
     const { result } = yield* decodeViews(response)

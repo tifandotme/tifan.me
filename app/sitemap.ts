@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+
 import { getAllPosts } from "./_lib/blog"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

@@ -36,13 +36,8 @@ function GiscusEmbed() {
   }, [])
 
   return (
-    <div
-      className="no-js not-prose relative -mx-px mt-32 print:hidden"
-      aria-hidden="true"
-    >
-      {isLoading && (
-        <div className="h-[220px] w-full animate-pulse rounded-xs bg-foreground/10" />
-      )}
+    <div className="no-js not-prose relative -mx-px mt-32 print:hidden" aria-hidden="true">
+      {isLoading && <div className="h-[220px] w-full animate-pulse rounded-xs bg-foreground/10" />}
       <div className={cn(isLoading && "absolute top-0 w-full opacity-0")}>
         <GiscusReact
           id="giscus"

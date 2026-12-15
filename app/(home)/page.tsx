@@ -14,13 +14,10 @@ export default async function HomePage() {
   return (
     <>
       <article className="container-md mb-20 space-y-5 text-[105%]">
-        <h1 className="font-heading text-4xl tracking-wide">
-          Tifan Dwi Avianto
-        </h1>
+        <h1 className="font-heading text-4xl tracking-wide">Tifan Dwi Avianto</h1>
         <p>
-          I love building <em>polished</em> user interfaces and <em>elegant</em>{" "}
-          software systems. I share lessons from my learning experiences to help
-          fellow developers level up.
+          I love building <em>polished</em> user interfaces and <em>elegant</em> software systems. I
+          share lessons from my learning experiences to help fellow developers level up.
         </p>
         <ul className="flex flex-wrap gap-3" aria-label="External links">
           {EXTERNAL_LINKS.map((link) => (

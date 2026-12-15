@@ -2,6 +2,7 @@
 
 import { cn } from "cn"
 import { useEffect, useRef, useState } from "react"
+
 import { Icon } from "./icon"
 import { fetchViews } from "./redis"
 
@@ -10,12 +11,7 @@ interface ViewsProps extends React.HTMLAttributes<HTMLSpanElement> {
   increment?: boolean
 }
 
-export function Views({
-  slug,
-  increment = false,
-  className,
-  ...props
-}: ViewsProps) {
+export function Views({ slug, increment = false, className, ...props }: ViewsProps) {
   const [views, setViews] = useState<number | null | undefined>(undefined)
 
   useEffect(() => {
@@ -83,16 +79,10 @@ export function Views({
   )
 }
 
-function LoadingDots({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLSpanElement>) {
+function LoadingDots({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
   return (
     <span
-      className={cn(
-        "inline-flex items-center [--loading-dots-size:4px]",
-        className,
-      )}
+      className={cn("inline-flex items-center [--loading-dots-size:4px]", className)}
       {...props}
     >
       <span className="mx-px inline-block size-[var(--loading-dots-size)] animate-[opacity-pulse_0.7s_ease-in-out_infinite] rounded-full bg-current" />

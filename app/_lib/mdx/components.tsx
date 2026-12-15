@@ -2,18 +2,13 @@ import { cn } from "cn"
 import type { MDXComponents } from "mdx/types"
 import Image from "next/image"
 import React from "react"
-import {
-  EmbeddedTweet,
-  TweetContainer,
-  type TwitterComponents,
-} from "react-tweet"
+import { EmbeddedTweet, TweetContainer, type TwitterComponents } from "react-tweet"
 import { getTweet } from "react-tweet/api"
-import {
-  CloudinaryImage,
-  type CloudinaryImageProps,
-} from "../../_components/cloudinary-image"
+
+import { CloudinaryImage, type CloudinaryImageProps } from "../../_components/cloudinary-image"
 import { CopyButton } from "./copy"
 import { Sandpack } from "./sandpack"
+
 import styles from "./tweet.module.css"
 
 export const components: MDXComponents = {
@@ -22,10 +17,7 @@ export const components: MDXComponents = {
     caption,
     publicId,
     alt,
-  }: { full: boolean; caption?: string } & Pick<
-    CloudinaryImageProps,
-    "publicId" | "alt"
-  >) => {
+  }: { full: boolean; caption?: string } & Pick<CloudinaryImageProps, "publicId" | "alt">) => {
     if (!publicId || !alt) {
       throw new Error("Image component requires publicId and alt props")
     }
@@ -33,14 +25,7 @@ export const components: MDXComponents = {
     const fullProp = full ? { className: "col-span-full!" } : {}
 
     if (!caption) {
-      return (
-        <CloudinaryImage
-          publicId={publicId}
-          alt={alt}
-          width={768}
-          {...fullProp}
-        />
-      )
+      return <CloudinaryImage publicId={publicId} alt={alt} width={768} {...fullProp} />
     }
 
     return (
@@ -59,12 +44,8 @@ export const components: MDXComponents = {
     try {
       const tweet = await getTweet(id)
       const tweetComponents: TwitterComponents = {
-        AvatarImg: (props) => (
-          <Image {...props} alt="Tweet Avatar" unoptimized />
-        ),
-        MediaImg: (props) => (
-          <Image {...props} alt="Tweet Media" unoptimized fill />
-        ),
+        AvatarImg: (props) => <Image {...props} alt="Tweet Avatar" unoptimized />,
+        MediaImg: (props) => <Image {...props} alt="Tweet Media" unoptimized fill />,
       }
 
       return (

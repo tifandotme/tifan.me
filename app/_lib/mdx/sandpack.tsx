@@ -3,10 +3,7 @@
 import { Sandpack as _Sandpack } from "@codesandbox/sandpack-react"
 import React from "react"
 
-export function Sandpack({
-  options,
-  ...props
-}: React.ComponentProps<typeof _Sandpack>) {
+export function Sandpack({ options, ...props }: React.ComponentProps<typeof _Sandpack>) {
   return (
     <_Sandpack
       options={{

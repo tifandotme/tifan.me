@@ -14,10 +14,7 @@ type UseMediaQueryOptions = {
  */
 export function useMediaQuery(
   query: string,
-  {
-    defaultValue = false,
-    initializeWithValue = true,
-  }: UseMediaQueryOptions = {},
+  { defaultValue = false, initializeWithValue = true }: UseMediaQueryOptions = {},
 ): boolean {
   const getMatches = (q: string): boolean => {
     if (IS_SERVER) {

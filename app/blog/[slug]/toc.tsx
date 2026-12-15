@@ -4,6 +4,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { cn } from "cn"
 import { useEffect, useRef, useState } from "react"
 import { Drawer as DrawerPrimitive } from "vaul"
+
 import { Icon } from "../../_components/icon"
 import { useMediaQuery } from "../../_hooks/use-media-query"
 import { useScroll } from "../../_hooks/use-scroll"
@@ -18,9 +19,7 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [isContentReady, setIsContentReady] = useState(false)
 
-  const { position } = useScroll(
-    isContentReady ? drawerScrollableRef.current : null,
-  )
+  const { position } = useScroll(isContentReady ? drawerScrollableRef.current : null)
 
   const isDesktop = useMediaQuery("(min-width: 768px)")
 
@@ -143,10 +142,7 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
   )
 }
 
-function Button({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLButtonElement>) {
+function Button({ className, ...props }: React.HTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       className={cn(

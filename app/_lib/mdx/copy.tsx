@@ -2,6 +2,7 @@
 
 import { cn } from "cn"
 import { useState } from "react"
+
 import { Icon } from "../../_components/icon"
 
 interface CopyButtonProps extends React.HTMLAttributes<HTMLButtonElement> {
@@ -9,12 +10,7 @@ interface CopyButtonProps extends React.HTMLAttributes<HTMLButtonElement> {
   lang: string
 }
 
-export function CopyButton({
-  source,
-  lang,
-  className,
-  ...props
-}: CopyButtonProps) {
+export function CopyButton({ source, lang, className, ...props }: CopyButtonProps) {
   const [isCopied, setIsCopied] = useState(false)
 
   const copy = async () => {
@@ -42,10 +38,7 @@ export function CopyButton({
       >
         <Icon
           id={isCopied ? "check" : "copy"}
-          className={cn(
-            isCopied ? "size-6" : "size-5",
-            "bg-[var(--prose-pre-bg)]",
-          )}
+          className={cn(isCopied ? "size-6" : "size-5", "bg-[var(--prose-pre-bg)]")}
         />
       </button>
 

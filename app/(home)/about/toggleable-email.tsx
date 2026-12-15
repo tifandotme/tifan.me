@@ -4,6 +4,7 @@ import HCaptcha from "@hcaptcha/react-hcaptcha"
 import { cn } from "cn"
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
+
 import { Icon } from "../../_components/icon"
 
 const STORAGE_KEY = "email-unlocked"
@@ -11,9 +12,7 @@ const STORAGE_KEY = "email-unlocked"
 const EMAIL = process.env["NEXT_PUBLIC_EMAIL"]
 const HCAPTCHA_SITE_KEY = process.env["NEXT_PUBLIC_HCAPTCHA_SITE_KEY"]
 if (!EMAIL || !HCAPTCHA_SITE_KEY) {
-  throw new Error(
-    "NEXT_PUBLIC_EMAIL or NEXT_PUBLIC_HCAPTCHA_SITE_KEY is not set",
-  )
+  throw new Error("NEXT_PUBLIC_EMAIL or NEXT_PUBLIC_HCAPTCHA_SITE_KEY is not set")
 }
 
 type EmailVisibilityState = {

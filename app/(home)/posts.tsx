@@ -3,6 +3,7 @@
 import Link from "next/link"
 import posthog from "posthog-js"
 import { useState, memo, useMemo } from "react"
+
 import { Icon } from "../_components/icon"
 import { Views } from "../_components/views"
 import type { getAllPosts } from "../_lib/blog"
@@ -39,10 +40,7 @@ export const Posts = memo(function Posts({ posts }: PostsProps) {
             posthog.capture("English Only toggle")
           }}
         >
-          <span
-            className="relative inline-flex items-center justify-center"
-            aria-hidden="true"
-          >
+          <span className="relative inline-flex items-center justify-center" aria-hidden="true">
             <Icon id="box" className="size-4" />
             {isEnglishOnly && <Icon id="check" className="absolute size-3.5" />}
           </span>
@@ -58,14 +56,9 @@ export const Posts = memo(function Posts({ posts }: PostsProps) {
               href={post.url}
             >
               <div className="flex flex-col justify-between md:flex-row md:items-start md:gap-2">
-                <h2 className="text-[105%] leading-7 font-semibold">
-                  {post.title}
-                </h2>
+                <h2 className="text-[105%] leading-7 font-semibold">{post.title}</h2>
                 <span className="inline-flex items-center gap-5 leading-7 text-muted-darker md:flex-row-reverse">
-                  <time
-                    className="whitespace-nowrap"
-                    dateTime={post.publishedAt}
-                  >
+                  <time className="whitespace-nowrap" dateTime={post.publishedAt}>
                     {formatDateDynamic(post.publishedAt)}
                   </time>
                   <Views className="no-js" slug={post.slug} />

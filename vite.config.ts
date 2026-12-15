@@ -12,7 +12,10 @@ export default defineConfig({
     semi: false,
     useTabs: false,
     tabWidth: 2,
-    printWidth: 80,
+    printWidth: 100,
+    sortImports: {
+      newlinesBetween: true,
+    },
   },
   lint: {
     plugins: ["nextjs"],

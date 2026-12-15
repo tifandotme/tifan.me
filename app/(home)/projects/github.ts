@@ -16,19 +16,14 @@ export async function fetchStargazersCount(repoUrl: string): Promise<number> {
       Schema.Redacted(Schema.NonEmptyString),
       "GITHUB_ACCESS_TOKEN",
     )
-    const repo = yield* Schema.decodeUnknownEffect(Schema.URLFromString)(
-      repoUrl,
-    )
+    const repo = yield* Schema.decodeUnknownEffect(Schema.URLFromString)(repoUrl)
     const client = HttpClient.filterStatusOk(yield* HttpClient.HttpClient)
-    const response = yield* client.get(
-      `https://api.github.com/repos${repo.pathname}`,
-      {
-        headers: {
-          Accept: "application/vnd.github+json",
-          Authorization: `Bearer ${Redacted.value(token)}`,
-        },
+    const response = yield* client.get(`https://api.github.com/repos${repo.pathname}`, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${Redacted.value(token)}`,
       },
-    )
+    })
     const { stargazers_count } = yield* decodeStargazers(response)
     return stargazers_count
   }).pipe(

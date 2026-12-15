@@ -2,20 +2,20 @@ import { cn } from "cn"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+
 import { Icon } from "../../_components/icon"
 import { Views } from "../../_components/views"
 import { getAllPosts, getPostBySlug } from "../../_lib/blog"
 import { formatDate } from "../../_lib/utils"
 import { Giscus } from "./giscus"
+
 import "./post.css"
 import { TableOfContents } from "./toc"
 
 export const dynamic = "force-static"
 
 export async function generateStaticParams() {
-  return getAllPosts().then((posts) =>
-    posts.map((post) => ({ slug: post.slug })),
-  )
+  return getAllPosts().then((posts) => posts.map((post) => ({ slug: post.slug })))
 }
 
 export async function generateMetadata(props: {
@@ -54,9 +54,7 @@ export async function generateMetadata(props: {
   }
 }
 
-export default async function PostPage(props: {
-  params: Promise<{ slug: string }>
-}) {
+export default async function PostPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params
   const post = await getPostBySlug(params.slug)
 
@@ -183,10 +181,7 @@ export default async function PostPage(props: {
   )
 }
 
-function Back({
-  className,
-  ...props
-}: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+function Back({ className, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
     <Link
       className={cn("text-muted hover:text-foreground print:hidden", className)}

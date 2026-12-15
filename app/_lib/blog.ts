@@ -1,12 +1,14 @@
-import { evaluate } from "@mdx-js/mdx"
-import { Effect, Schema } from "effect"
 import fs from "node:fs/promises"
 import path from "node:path"
+
+import { evaluate } from "@mdx-js/mdx"
+import { Effect, Schema } from "effect"
 import React from "react"
 import * as devJsx from "react/jsx-dev-runtime"
 import * as prodJsx from "react/jsx-runtime"
 import { VFile } from "vfile"
 import { matter } from "vfile-matter"
+
 import { components } from "./mdx/components"
 import { mdxOptions } from "./mdx/options"
 import { slugify } from "./utils"
@@ -34,21 +36,15 @@ class ContentDirectoryError extends Schema.TaggedError<ContentDirectoryError>()(
   },
 ) {}
 
-class ContentFileError extends Schema.TaggedError<ContentFileError>()(
-  "ContentFileError",
-  {
-    file: Schema.String,
-    reason: Schema.String,
-  },
-) {}
+class ContentFileError extends Schema.TaggedError<ContentFileError>()("ContentFileError", {
+  file: Schema.String,
+  reason: Schema.String,
+}) {}
 
-class FrontmatterError extends Schema.TaggedError<FrontmatterError>()(
-  "FrontmatterError",
-  {
-    file: Schema.String,
-    reason: Schema.String,
-  },
-) {}
+class FrontmatterError extends Schema.TaggedError<FrontmatterError>()("FrontmatterError", {
+  file: Schema.String,
+  reason: Schema.String,
+}) {}
 
 const FrontmatterSchema = Schema.Struct({
   title: Schema.NonEmptyString,
@@ -115,8 +111,7 @@ const findMDXFiles = Effect.fn("findMDXFiles")(function* () {
   })
 
   return files.filter(
-    (file) =>
-      path.extname(file) === ".mdx" && !path.basename(file).startsWith("_"),
+    (file) => path.extname(file) === ".mdx" && !path.basename(file).startsWith("_"),
   )
 })
 
@@ -206,9 +201,7 @@ const getAllPostsEffect = Effect.gen(function* () {
     ),
   )
 
-  return posts.toSorted((a, b) =>
-    Intl.Collator().compare(b.publishedAt, a.publishedAt),
-  )
+  return posts.toSorted((a, b) => Intl.Collator().compare(b.publishedAt, a.publishedAt))
 })
 
 export async function getAllPosts() {

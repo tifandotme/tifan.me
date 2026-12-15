@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
+
 import { afterEach, test, vi } from "vite-plus/test"
+
 import { fetchStargazersCount } from "../app/(home)/projects/github.ts"
 import { fetchViews } from "../app/_components/redis.ts"
 
@@ -22,10 +24,7 @@ test("count actions decode API responses and fall back on failures", async () =>
 
   try {
     assert.equal(await fetchViews("post"), 37)
-    assert.equal(
-      await fetchStargazersCount("https://github.com/owner/repo"),
-      89,
-    )
+    assert.equal(await fetchStargazersCount("https://github.com/owner/repo"), 89)
 
     response = () => Response.json({ result: 38 })
     assert.equal(await fetchViews("post", true), 38)
@@ -35,25 +34,10 @@ test("count actions decode API responses and fall back on failures", async () =>
     assert.equal(await fetchViews("post"), 0)
     assert.equal(await fetchStargazersCount("https://github.com/owner/repo"), 0)
 
-    for (const invalid of [
-      "not-a-count",
-      -1,
-      1.5,
-      true,
-      {},
-      Number.MAX_SAFE_INTEGER + 1,
-    ]) {
-      response = () =>
-        Response.json({ result: invalid, stargazers_count: invalid })
-      assert.equal(
-        await fetchViews("post"),
-        null,
-        `invalid views: ${JSON.stringify(invalid)}`,
-      )
-      assert.equal(
-        await fetchStargazersCount("https://github.com/owner/repo"),
-        0,
-      )
+    for (const invalid of ["not-a-count", -1, 1.5, true, {}, Number.MAX_SAFE_INTEGER + 1]) {
+      response = () => Response.json({ result: invalid, stargazers_count: invalid })
+      assert.equal(await fetchViews("post"), null, `invalid views: ${JSON.stringify(invalid)}`)
+      assert.equal(await fetchStargazersCount("https://github.com/owner/repo"), 0)
     }
 
     response = () => Response.json({ stargazers_count: "89" })
@@ -62,8 +46,7 @@ test("count actions decode API responses and fall back on failures", async () =>
     assert.equal(await fetchStargazersCount("not-a-url"), 0)
 
     for (const failure of [
-      () =>
-        Response.json({ result: "37", stargazers_count: 89 }, { status: 503 }),
+      () => Response.json({ result: "37", stargazers_count: 89 }, { status: 503 }),
       () => new Response("invalid json"),
       () => {
         throw new Error("network unavailable")
@@ -71,10 +54,7 @@ test("count actions decode API responses and fall back on failures", async () =>
     ]) {
       response = failure
       assert.equal(await fetchViews("post"), null)
-      assert.equal(
-        await fetchStargazersCount("https://github.com/owner/repo"),
-        0,
-      )
+      assert.equal(await fetchStargazersCount("https://github.com/owner/repo"), 0)
     }
   } finally {
     process.env = originalEnv

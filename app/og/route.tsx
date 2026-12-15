@@ -76,8 +76,8 @@ export async function GET(req: NextRequest) {
       fonts: [
         {
           // Nunito Sans Condensed ExtraBold
-          data: await fetch(new URL("./nunito-sans.ttf", import.meta.url)).then(
-            (res) => res.arrayBuffer(),
+          data: await fetch(new URL("./nunito-sans.ttf", import.meta.url)).then((res) =>
+            res.arrayBuffer(),
           ),
           name: "Nunito Sans",
         },
@@ -88,12 +88,7 @@ export async function GET(req: NextRequest) {
 
 function Logo(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg
-      viewBox="0 0 84 80"
-      fill="currentColor"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-    >
+    <svg viewBox="0 0 84 80" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...props}>
       <rect
         width="20"
         height="80"
