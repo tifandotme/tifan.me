@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  statuses: write
 
 jobs:
   checks:
@@ -15,6 +16,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Reports this job's result as the Vercel Deployment Check that gates production.
+      - name: Notify Vercel
+        uses: vercel/repository-dispatch/actions/status@30f760c6640485cd92f8c785ef361382555fb712 # v1
+        with:
+          name: "Vercel - tifan.me: checks"
 
       # Node comes from .node-version, Bun from packageManager in package.json
       - name: Setup Vite+
@@ -28,11 +35,6 @@ jobs:
       - name: Check formatting, lint, and types
         run: vp run check
 
+      # Vercel builds every push itself, so CI doesn't repeat the build.
       - name: Test
         run: vp test run
-
-      - name: Build
-        run: vp run build
-        env:
-          NEXT_PUBLIC_EMAIL: ci@example.invalid
-          NEXT_PUBLIC_HCAPTCHA_SITE_KEY: ci-placeholder
