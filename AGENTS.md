@@ -19,6 +19,10 @@ vp run build
 
 - Use the Vite+ and Bun versions declared in `package.json`.
 - Bun manages dependencies only; Node.js runs tools and the application.
+- `.node-version` sets the exact Node.js version for Vite+ locally and for setup-vp in CI. Vercel reads only `engines.node` (major only), so change both, plus `@types/node`, when moving to a new Node.js major.
+- The `vite` devDependency and override alias Vite+'s core (`@voidzero-dev/vite-plus-core`). Never replace them with the published `vite` package; bump them together with `vite-plus`.
+- `@effect/tsgo` supports only specific oxlint versions. Before bumping `vite-plus`, check that the oxlint version it pins is supported, or `vp run check` fails.
+- `postcss.config.js` and `experimental.typedEnv` in `next.config.js` are still required in Next.js 16.5; do not remove them as stale.
 - Keep lint, format, and test settings in `vite.config.ts`. `vp run check` runs `effect-tsgo vp check`: formatting, type-aware linting, type checking and Effect language service diagnostics (configured in the `tsconfig.json` plugin entry), instead of a standalone `tsc` command. Plain `vp check` skips the Effect diagnostics.
 - Use `vp run dev`, `vp run build`, and `vp run start` for Next.js. Built-in `vp dev` and `vp build` run Vite instead.
 - Keep agent workflows in `AGENTS.md`; keep `README.md` focused on human-facing development bootstrap instructions.

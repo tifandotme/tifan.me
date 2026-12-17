@@ -4,11 +4,11 @@ My personal website.
 
 ## Development
 
-With Vite+ installed, use the pinned Node.js 24.22.1 and Bun 1.4.4:
+With Vite+ installed, it picks Node.js from `.node-version` and Bun from `packageManager` in `package.json`:
 
 ```sh
-vp env exec --node 24.22.1 --package-manager bun@1.4.4 vp install --frozen-lockfile
-vp env exec --node 24.22.1 --package-manager bun@1.4.4 vp run dev
+vp install --frozen-lockfile
+vp run dev
 ```
 
 ## License
