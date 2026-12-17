@@ -20,15 +20,6 @@ const config = {
     loader: "custom",
     loaderFile: "./app/loader.js",
   },
-  async redirects() {
-    return [
-      {
-        source: "/analytics",
-        destination: "https://analytics.tifan.me/share/dHm1BNZCKGcLOy6g/tifan.me",
-        permanent: true,
-      },
-    ]
-  },
   async rewrites() {
     return [
       {
