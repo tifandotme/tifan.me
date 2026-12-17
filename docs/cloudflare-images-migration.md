@@ -10,7 +10,7 @@ tifan.me is moving its images from Cloudinary to Cloudflare: originals in an R2 
 4. **Switch the code.** Replace each Cloudinary URL with its Cloudflare equivalent from the [mapping table](#transformation-mapping): the loader in `app/loader.js`, the two fetches in `app/_components/hosted-image.tsx` (formerly `CloudinaryImage` with a `publicId` prop, now `HostedImage` with `src`), and the `res.cloudinary.com` entry in `next.config.js`. Done when `rg -i 'cloudinary|publicId' app content` finds nothing, and `vp run check`, `vp test run`, and `vp run build` pass.
 5. **Verify the rendered pages.** Run the site and inspect `/about`, `/projects`, and a post that uses `<Image>`. Every image loads from `img.tifan.me`, has the same layout as before, and shows a blur placeholder while loading. Done when screenshots of all three pages match production.
 6. **Cut over.** Ship through the normal deploy. Done when production pages load no request from `res.cloudinary.com`.
-7. **Retire Cloudinary.** Close the Cloudinary account only after Tifan confirms. See [Cloudinary account access](#cloudinary-account-access).
+7. **Retire Cloudinary.** Skipped: Tifan chose to keep the Cloudinary account. The site no longer uses it. See [Cloudinary account access](#cloudinary-account-access).
 
 ## Current Cloudinary usage
 
@@ -51,4 +51,4 @@ Each image costs about 4 transformations a month: the 1x and 2x widths, the plac
 
 ## Cloudinary account access
 
-The Cloudinary owner login is linked to GitHub, and Cloudinary locks the email of a linked user. GitHub login works only while the matching address is the GitHub primary email. Tifan added a second Master Admin user with an email and password to get around this. Use that user to close the account.
+The Cloudinary owner login is linked to GitHub, and Cloudinary locks the email of a linked user. GitHub login works only while the matching address is the GitHub primary email. Tifan added a second Master Admin user with an email and password to get around this. Use that user to sign in. Leave the account alone unless Tifan asks to close it.
