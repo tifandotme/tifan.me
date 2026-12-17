@@ -208,6 +208,14 @@ export async function getAllPosts() {
   return Effect.runPromise(getAllPostsEffect)
 }
 
+/**
+ * Return published post slugs without compiling MDX.
+ */
+export async function getPostSlugs() {
+  const files = await Effect.runPromise(findMDXFiles())
+  return files.map((file) => slugify(path.basename(file, ".mdx")))
+}
+
 export async function getPostBySlug(slug: string) {
   const posts = await getAllPosts()
   return posts.find((post) => post.slug === slug)

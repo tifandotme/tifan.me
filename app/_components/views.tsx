@@ -21,12 +21,8 @@ export function Views({ slug, increment = false, className, ...props }: ViewsPro
 
     const cachedViews = sessionStorage.getItem("views-" + slug)
     if (cachedViews !== null) {
-      if (increment) {
-        setViews(Number(cachedViews) + 1)
-      } else {
-        setViews(Number(cachedViews))
-        return
-      }
+      setViews(Number(cachedViews))
+      if (!increment) return
     }
 
     fetchViews(slug, increment).then((next) => {
