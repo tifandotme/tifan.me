@@ -2,7 +2,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "./scripts/prepare-effect.sh",
     "build": "next build",
     "dev": "next dev",
     "deploy:prod": "gh workflow run deploy.yml --ref master",

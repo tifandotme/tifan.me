@@ -8,7 +8,6 @@ export default defineConfig({
     include: ["scripts/**/*.test.ts"],
   },
   fmt: {
-    ignorePatterns: [".agents/skills/**"],
     semi: false,
     useTabs: false,
     tabWidth: 2,
