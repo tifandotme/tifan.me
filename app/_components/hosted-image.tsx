@@ -1,18 +1,18 @@
 import "server-only"
 import Image, { type ImageProps } from "next/image"
 
-export type CloudinaryImageProps = Omit<
+export type HostedImageProps = Omit<
   ImageProps,
   "src" | "height" | "placeholder" | "blurDataURL"
 > & {
-  publicId: string
+  src: string
   width: number
 }
 
-export async function CloudinaryImage({ publicId, width, ...props }: CloudinaryImageProps) {
+export async function HostedImage({ src, width, ...props }: HostedImageProps) {
   try {
     const imageResponse = await fetch(
-      `https://img.tifan.me/cdn-cgi/image/width=${width},format=json/${publicId}`,
+      `https://img.tifan.me/cdn-cgi/image/width=${width},format=json/${src}`,
       { cache: "force-cache" },
     )
     if (!imageResponse.ok) {
@@ -33,7 +33,7 @@ export async function CloudinaryImage({ publicId, width, ...props }: CloudinaryI
     const { height } = imageInfo
 
     const placeholderResponse = await fetch(
-      `https://img.tifan.me/cdn-cgi/image/width=100,blur=50,format=webp/${publicId}`,
+      `https://img.tifan.me/cdn-cgi/image/width=100,blur=50,format=webp/${src}`,
       { cache: "force-cache" },
     )
     if (!placeholderResponse.ok) {
@@ -49,7 +49,7 @@ export async function CloudinaryImage({ publicId, width, ...props }: CloudinaryI
     return (
       // eslint-disable-next-line jsx-a11y/alt-text
       <Image
-        src={publicId}
+        src={src}
         width={width}
         height={height}
         placeholder="blur"

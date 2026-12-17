@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { CloudinaryImage } from "../../_components/cloudinary-image"
+import { HostedImage } from "../../_components/hosted-image"
 import { Icon } from "../../_components/icon"
 import { ToggleableEmail } from "./toggleable-email"
 
@@ -36,16 +36,16 @@ export default async function AboutPage() {
           Ready to discuss your next project? Send me a message at: <ToggleableEmail />.
         </p>
         <section className="container-lg mt-8! grid grid-cols-1 gap-4 md:grid-cols-[2fr_1fr]">
-          <CloudinaryImage
+          <HostedImage
             className="border"
-            publicId="blog/potrait-shrimp-pond"
+            src="blog/potrait-shrimp-pond"
             width={770}
             alt="Potrait of Tifan Dwi Avianto"
             sizes="(max-width: 768px) 100vw, 67vw"
           />
-          <CloudinaryImage
+          <HostedImage
             className="h-full border object-cover object-right"
-            publicId="blog/potrait-presentation"
+            src="blog/potrait-presentation"
             width={770}
             alt="Potrait of Tifan Dwi Avianto"
             sizes="(max-width: 768px) 100vw, 33vw"

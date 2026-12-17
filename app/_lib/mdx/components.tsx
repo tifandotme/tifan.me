@@ -5,7 +5,7 @@ import React from "react"
 import { EmbeddedTweet, TweetContainer, type TwitterComponents } from "react-tweet"
 import { getTweet } from "react-tweet/api"
 
-import { CloudinaryImage, type CloudinaryImageProps } from "../../_components/cloudinary-image"
+import { HostedImage, type HostedImageProps } from "../../_components/hosted-image"
 import { BoxOutage } from "./box-outage"
 import { CopyButton } from "./copy"
 import { OutageTimeline } from "./outage-timeline"
@@ -19,22 +19,22 @@ export const components: MDXComponents = {
   Image: ({
     full = false,
     caption,
-    publicId,
+    src,
     alt,
-  }: { full: boolean; caption?: string } & Pick<CloudinaryImageProps, "publicId" | "alt">) => {
-    if (!publicId || !alt) {
-      throw new Error("Image component requires publicId and alt props")
+  }: { full: boolean; caption?: string } & Pick<HostedImageProps, "src" | "alt">) => {
+    if (!src || !alt) {
+      throw new Error("Image component requires src and alt props")
     }
 
     const fullProp = full ? { className: "col-span-full!" } : {}
 
     if (!caption) {
-      return <CloudinaryImage publicId={publicId} alt={alt} width={768} {...fullProp} />
+      return <HostedImage src={src} alt={alt} width={768} {...fullProp} />
     }
 
     return (
       <figure {...fullProp}>
-        <CloudinaryImage publicId={publicId} alt={alt} width={768} />
+        <HostedImage src={src} alt={alt} width={768} />
         <figcaption>{caption}</figcaption>
       </figure>
     )

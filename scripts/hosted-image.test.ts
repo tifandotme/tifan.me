@@ -4,7 +4,7 @@ import { afterEach, test, vi } from "vite-plus/test"
 
 vi.mock("server-only", () => ({}))
 
-const { CloudinaryImage } = await import("../app/_components/cloudinary-image.tsx")
+const { HostedImage } = await import("../app/_components/hosted-image.tsx")
 
 /* eslint-disable no-await-in-loop -- Cases share a fetch stub and must run sequentially. */
 
@@ -26,7 +26,7 @@ test("renders height and blur placeholder from Cloudflare responses", async () =
     () => new Response(placeholderBytes, { headers: { "content-type": "image/webp" } }),
   )
 
-  const element = await CloudinaryImage({ publicId: "blog/portrait", width: 770, alt: "Portrait" })
+  const element = await HostedImage({ src: "blog/portrait", width: 770, alt: "Portrait" })
 
   assert.ok(element)
   assert.equal(element.props.src, "blog/portrait")
@@ -53,10 +53,6 @@ test("renders nothing when Cloudflare returns unusable data", async () => {
     ],
   ] as const) {
     stubFetch(info, placeholder)
-    assert.equal(
-      await CloudinaryImage({ publicId: "projects/puri", width: 768, alt: "Puri" }),
-      null,
-      name,
-    )
+    assert.equal(await HostedImage({ src: "projects/puri", width: 768, alt: "Puri" }), null, name)
   }
 })
