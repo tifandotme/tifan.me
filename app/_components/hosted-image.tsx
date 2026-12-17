@@ -33,7 +33,7 @@ export async function HostedImage({ src, width, ...props }: HostedImageProps) {
     const { height } = imageInfo
 
     const placeholderResponse = await fetch(
-      `https://img.tifan.me/cdn-cgi/image/width=100,blur=50,format=webp/${src}`,
+      `https://img.tifan.me/cdn-cgi/image/width=100,blur=50/${src}`,
       { cache: "force-cache" },
     )
     if (!placeholderResponse.ok) {

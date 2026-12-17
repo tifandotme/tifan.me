@@ -8,7 +8,7 @@
 - Supports GitHub Flavored Markdown.
 - Blog post headings start at `h2` and go through `h4`.
 - Read TODO comments before making related changes.
-- Images are moving from Cloudinary to Cloudflare; read `docs/cloudflare-images-migration.md` before changing image delivery.
+- Images are served from Cloudflare R2 on `img.tifan.me`; read `docs/cloudflare-images-migration.md` before changing image delivery.
 
 ## Tooling and validation
 

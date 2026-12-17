@@ -25,13 +25,15 @@ Find any new ones with `rg -n 'HostedImage|<Image src|image:' app content`.
 
 The named transformations were checked against live responses on 2026-12-17:
 
-| Cloudinary URL                   | What it returns                                                | Cloudflare equivalent                               |
-| -------------------------------- | -------------------------------------------------------------- | --------------------------------------------------- |
-| `$w_<width>/t_auto/<id>`         | Image resized to `<width>`, best format for the browser        | `/cdn-cgi/image/width=<width>,format=auto/<id>`     |
-| `$w_<width>/t_1/fl_getinfo/<id>` | JSON with `output.height` after resizing to `<width>`          | `/cdn-cgi/image/width=<width>,format=json/<id>`     |
-| `t_placeholder/<id>`             | WebP about 100 px wide, under 100 bytes, used as `blurDataURL` | `/cdn-cgi/image/width=100,blur=50,format=webp/<id>` |
+| Cloudinary URL                   | What it returns                                                | Cloudflare equivalent                                            |
+| -------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `$w_<width>/t_auto/<id>`         | Image resized to `<width>`, best format for the browser        | `/cdn-cgi/image/width=<width>,format=auto,onerror=redirect/<id>` |
+| `$w_<width>/t_1/fl_getinfo/<id>` | JSON with `output.height` after resizing to `<width>`          | `/cdn-cgi/image/width=<width>,format=json/<id>`                  |
+| `t_placeholder/<id>`             | WebP about 100 px wide, under 100 bytes, used as `blurDataURL` | `/cdn-cgi/image/width=100,blur=50/<id>`                          |
 
-`format=json` returns `{"width":768,"height":480,"original":{...}}`, with `height` at the top level instead of under `output`. The placeholder URL returns WebP only when the request sends a WebP `Accept` header; the server-side fetch gets a PNG of a few hundred bytes, which works as `blurDataURL`.
+`format=json` returns `{"width":768,"height":480,"original":{...}}`, with `height` at the top level instead of under `output`. The placeholder comes back in the source format (a PNG of a few hundred bytes for a PNG source), which works as `blurDataURL`.
+
+`onerror=redirect` in the loader URL makes Cloudflare answer a failed transformation with a 307 to the original file. `img.tifan.me` accepts any width from anyone, so someone can use up the monthly free limit; after that, new sizes return error `9422`, and the redirect keeps browser images showing (at full size) until the month resets. The component's height and placeholder fetches have no such fallback: a page built after the limit is reached renders a new image as nothing.
 
 ## Adding an image
 
