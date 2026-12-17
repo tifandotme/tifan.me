@@ -1,8 +1,9 @@
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
+
 import { ImageResponse } from "next/og"
 import type { NextRequest } from "next/server"
 import type { SVGProps } from "react"
-
-export const runtime = "edge"
 
 const size = {
   width: 1920,
@@ -76,9 +77,7 @@ export async function GET(req: NextRequest) {
       fonts: [
         {
           // Nunito Sans Condensed ExtraBold
-          data: await fetch(new URL("./nunito-sans.ttf", import.meta.url)).then((res) =>
-            res.arrayBuffer(),
-          ),
+          data: await readFile(join(process.cwd(), "app/og/nunito-sans.ttf")),
           name: "Nunito Sans",
         },
       ],
