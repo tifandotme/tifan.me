@@ -12,7 +12,7 @@ export type CloudinaryImageProps = Omit<
 export async function CloudinaryImage({ publicId, width, ...props }: CloudinaryImageProps) {
   try {
     const imageResponse = await fetch(
-      `https://res.cloudinary.com/tifan/$w_${width}/t_1/fl_getinfo/${publicId}`,
+      `https://img.tifan.me/cdn-cgi/image/width=${width},format=json/${publicId}`,
       { cache: "force-cache" },
     )
     if (!imageResponse.ok) {
@@ -20,24 +20,20 @@ export async function CloudinaryImage({ publicId, width, ...props }: CloudinaryI
     }
 
     const imageInfo: unknown = await imageResponse.json()
-    if (typeof imageInfo !== "object" || imageInfo === null || !("output" in imageInfo)) {
-      throw new Error("Cloudinary returned invalid image metadata")
-    }
-    const { output } = imageInfo
     if (
-      typeof output !== "object" ||
-      output === null ||
-      !("height" in output) ||
-      typeof output.height !== "number" ||
-      !Number.isSafeInteger(output.height) ||
-      output.height < 1
+      typeof imageInfo !== "object" ||
+      imageInfo === null ||
+      !("height" in imageInfo) ||
+      typeof imageInfo.height !== "number" ||
+      !Number.isSafeInteger(imageInfo.height) ||
+      imageInfo.height < 1
     ) {
-      throw new Error("Cloudinary returned invalid image dimensions")
+      throw new Error("Cloudflare returned invalid image dimensions")
     }
-    const { height } = output
+    const { height } = imageInfo
 
     const placeholderResponse = await fetch(
-      `https://res.cloudinary.com/tifan/t_placeholder/${publicId}`,
+      `https://img.tifan.me/cdn-cgi/image/width=100,blur=50,format=webp/${publicId}`,
       { cache: "force-cache" },
     )
     if (!placeholderResponse.ok) {
@@ -45,7 +41,7 @@ export async function CloudinaryImage({ publicId, width, ...props }: CloudinaryI
     }
     const contentType = placeholderResponse.headers.get("content-type")
     if (!contentType?.startsWith("image/")) {
-      throw new Error("Cloudinary returned an invalid image placeholder")
+      throw new Error("Cloudflare returned an invalid image placeholder")
     }
     const placeholder = Buffer.from(await placeholderResponse.arrayBuffer())
     const blurDataURL = `data:${contentType};base64,${placeholder.toString("base64")}`

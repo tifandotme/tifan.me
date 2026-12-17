@@ -57,7 +57,7 @@ type Project = Readonly<{
   repoUrl: string
   demoUrl?: string
   /**
-   * Cloudinary Public ID. Ensure that the image's aspect ratio is 16:10.
+   * Image key in the `tifan-me-images` R2 bucket. Ensure that the image's aspect ratio is 16:10.
    */
   image?: string
 }>

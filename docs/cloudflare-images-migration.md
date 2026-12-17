@@ -5,8 +5,8 @@ tifan.me is moving its images from Cloudinary to Cloudflare: originals in an R2 
 ## Steps
 
 1. **Check the Cloudflare account.** The `tifan.me` zone and the new R2 bucket must be in the same Cloudflare account. Done when the zone shows in that account (dashboard, `cf`, or the Cloudflare MCP).
-2. **Copy the originals to R2.** Create a bucket (for example `tifan-me-images`). Download each original from `https://res.cloudinary.com/tifan/image/upload/<publicId>` and upload it with the public ID as the object key, without an extension, and the original `Content-Type`. Keeping the keys identical leaves `content/` and `app/(home)/projects/data.ts` unchanged. Done when every public ID listed under [Current Cloudinary usage](#current-cloudinary-usage) exists in the bucket at the same pixel size as on Cloudinary.
-3. **Serve the bucket on `img.tifan.me`.** Connect the bucket to the custom domain in R2 settings, then turn on Transformations for the `tifan.me` zone (Images > Transformations). Sources in the same zone are allowed by default, so leave the origin allowlist empty. Done when `https://img.tifan.me/cdn-cgi/image/width=768,format=auto/projects/puri` returns an image 768 px wide.
+2. **Copy the originals to R2.** Use the bucket `tifan-me-images`. Download each original from `https://res.cloudinary.com/tifan/image/upload/<publicId>` and upload it with the public ID as the object key, without an extension, and the original `Content-Type`. Keeping the keys identical leaves `content/` and `app/(home)/projects/data.ts` unchanged. The Cloudflare MCP reaches only the Cloudflare API, so a temporary Worker with an R2 binding did the fetch and put, and was deleted afterwards. Done when every public ID listed under [Current Cloudinary usage](#current-cloudinary-usage) exists in the bucket with the same byte size as on Cloudinary.
+3. **Serve the bucket on `img.tifan.me`.** Connect the bucket to the custom domain in R2 settings, then turn on Transformations for the `tifan.me` zone (Images > Transformations). Sources in the same zone are allowed, so leave the origin allowlist as it is. A new custom domain serves originals within a minute, but transformations return error `9408` (source fetch 403) until its SSL status is active, a few minutes later. Done when `https://img.tifan.me/cdn-cgi/image/width=768,format=auto/projects/puri` returns an image 768 px wide.
 4. **Switch the code.** Replace each Cloudinary URL with its Cloudflare equivalent from the [mapping table](#transformation-mapping): the loader in `app/loader.js`, the two fetches in `app/_components/cloudinary-image.tsx`, and the `res.cloudinary.com` entry in `next.config.js`. Rename the component and its `publicId` prop only if Tifan asks for it. Done when `rg -i cloudinary app next.config.js` finds only names Tifan chose to keep, and `vp run check`, `vp test run`, and `vp run build` pass.
 5. **Verify the rendered pages.** Run the site and inspect `/about`, `/projects`, and a post that uses `<Image>`. Every image loads from `img.tifan.me`, has the same layout as before, and shows a blur placeholder while loading. Done when screenshots of all three pages match production.
 6. **Cut over.** Ship through the normal deploy. Done when production pages load no request from `res.cloudinary.com`.
@@ -31,7 +31,11 @@ The named transformations were checked against live responses on 2026-12-17:
 | `$w_<width>/t_1/fl_getinfo/<id>` | JSON with `output.height` after resizing to `<width>`          | `/cdn-cgi/image/width=<width>,format=json/<id>`     |
 | `t_placeholder/<id>`             | WebP about 100 px wide, under 100 bytes, used as `blurDataURL` | `/cdn-cgi/image/width=100,blur=50,format=webp/<id>` |
 
-The `format=json` response shape differs from `fl_getinfo`, so update the height parsing in `cloudinary-image.tsx` to match a real response. Tune the placeholder `blur` and `quality` until it looks like the current one.
+`format=json` returns `{"width":768,"height":480,"original":{...}}`, with `height` at the top level instead of under `output`. The placeholder URL returns WebP only when the request sends a WebP `Accept` header; the server-side fetch gets a PNG of a few hundred bytes, which works as `blurDataURL`.
+
+## Adding an image
+
+Upload the original to the `tifan-me-images` bucket with the key you will pass as `publicId` (for example `blog/my-photo`), without an extension, and with its `Content-Type`. Then use `<Image publicId="blog/my-photo" alt="..." />` in MDX.
 
 ## Free plan limits
 
