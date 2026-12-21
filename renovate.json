@@ -5,7 +5,7 @@
   "packageRules": [
     {
       "description": "vite is an npm: alias of vite-plus-core that must move with vite-plus; update both by hand",
-      "matchPackageNames": ["vite", "vite-plus"],
+      "matchPackageNames": ["vite-plus", "@voidzero-dev/vite-plus-core"],
       "enabled": false
     },
     {
