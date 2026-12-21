@@ -4,11 +4,6 @@
   "enabledManagers": ["bun", "github-actions"],
   "packageRules": [
     {
-      "description": "vite is an npm: alias of vite-plus-core that must move with vite-plus; update both by hand",
-      "matchPackageNames": ["vite-plus", "@voidzero-dev/vite-plus-core"],
-      "enabled": false
-    },
-    {
       "matchManagers": ["bun"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "minor and patch"
@@ -17,6 +12,16 @@
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "actions"
+    },
+    {
+      "description": "Vite+ core alias, override and the tools coupled to its bundled oxlint and TypeScript",
+      "matchPackageNames": [
+        "vite-plus",
+        "@voidzero-dev/vite-plus-core",
+        "@effect/tsgo",
+        "typescript"
+      ],
+      "groupName": "toolchain"
     }
   ]
 }
