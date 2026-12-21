@@ -100,12 +100,17 @@ const config = {
   },
 }
 
+// Without a personal API key (local and preview builds) the plugin skips sourcemap upload.
 const posthogApiKey = process.env["POSTHOG_API_KEY"]
-const posthogEnvId = process.env["POSTHOG_ENV_ID"]
 
-export default posthogApiKey && posthogEnvId
-  ? withPostHogConfig(config, {
-      personalApiKey: posthogApiKey,
-      projectId: posthogEnvId,
-    })
-  : config
+export default withPostHogConfig(config, {
+  personalApiKey: posthogApiKey ?? "",
+  projectId: process.env["POSTHOG_PROJECT_ID"] ?? "",
+  sourcemaps: {
+    enabled: Boolean(posthogApiKey),
+    releaseName: "tifan.me",
+    // Fail open: a PostHog outage must not block a deploy. Maps are still deleted after upload.
+    failOnError: false,
+    deleteAfterUpload: true,
+  },
+})
