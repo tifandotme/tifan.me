@@ -106,6 +106,6 @@ const posthogEnvId = process.env["POSTHOG_ENV_ID"]
 export default posthogApiKey && posthogEnvId
   ? withPostHogConfig(config, {
       personalApiKey: posthogApiKey,
-      envId: posthogEnvId,
+      projectId: posthogEnvId,
     })
   : config
