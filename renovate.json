@@ -1,0 +1,22 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>tifandotme/renovate"],
+  "enabledManagers": ["bun", "github-actions"],
+  "packageRules": [
+    {
+      "description": "vite is an npm: alias of vite-plus-core that must move with vite-plus; update both by hand",
+      "matchPackageNames": ["vite", "vite-plus"],
+      "enabled": false
+    },
+    {
+      "matchManagers": ["bun"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "minor and patch"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "actions"
+    }
+  ]
+}
