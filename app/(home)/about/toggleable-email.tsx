@@ -6,13 +6,13 @@ import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
 import { Icon } from "../../_components/icon"
+import { getEmail } from "./get-email"
 
 const STORAGE_KEY = "email-unlocked"
 
-const EMAIL = process.env["NEXT_PUBLIC_EMAIL"]
 const HCAPTCHA_SITE_KEY = process.env["NEXT_PUBLIC_HCAPTCHA_SITE_KEY"]
-if (!EMAIL || !HCAPTCHA_SITE_KEY) {
-  throw new Error("NEXT_PUBLIC_EMAIL or NEXT_PUBLIC_HCAPTCHA_SITE_KEY is not set")
+if (!HCAPTCHA_SITE_KEY) {
+  throw new Error("NEXT_PUBLIC_HCAPTCHA_SITE_KEY is not set")
 }
 
 type EmailVisibilityState = {
@@ -28,6 +28,7 @@ export function ToggleableEmail() {
     isRendered: false,
   })
 
+  const [email, setEmail] = useState("")
   const captchaRef = useRef<HCaptcha | null>(null)
 
   useEffect(() => {
@@ -39,6 +40,10 @@ export function ToggleableEmail() {
       }))
     }
   }, [])
+
+  useEffect(() => {
+    if (!state.isHidden) void getEmail().then(setEmail)
+  }, [state.isHidden])
 
   useEffect(() => {
     if (state.isLoading) {
@@ -84,8 +89,8 @@ export function ToggleableEmail() {
           <span>show email</span>
         </>
       ) : (
-        <a className="font-bold hover:underline" href={`mailto:${EMAIL!}`}>
-          {EMAIL!}
+        <a className="font-bold hover:underline" href={`mailto:${email}`}>
+          {email}
         </a>
       )}
 
