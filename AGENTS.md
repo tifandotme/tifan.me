@@ -47,6 +47,8 @@ If you need to learn more about particular Effect APIs and concepts that the gui
 
 Issues live in Linear. Use Linear MCP in the Citra workspace and Citra (TIF) team; default new issues to Backlog. See `docs/agents/issue-tracker.md`.
 
+When a change replaces behavior that an open issue describes, update that issue in the same task, or ask to close it.
+
 ### Triage labels
 
 Use the five default triage labels. See `docs/agents/triage-labels.md`.
